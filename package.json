@@ -1,0 +1,81 @@
+{
+  "name": "govbr-sign",
+  "version": "0.0.0",
+  "description": "Biblioteca de assinatura eletrônica GOV.BR não oficial para Node.js | Unofficial GOV.BR electronic signature library for Node.js",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README-en.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
+    "build": "tsup src/index.ts --format cjs,esm --dts --clean",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "lint": "eslint . --ext .ts",
+    "lint:fix": "eslint . --ext .ts --fix",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm build",
+    "changeset": "changeset",
+    "version": "changeset version",
+    "release": "pnpm build && changeset publish"
+  },
+  "keywords": [
+    "govbr",
+    "gov.br",
+    "assinatura",
+    "assinatura-eletronica",
+    "signature",
+    "pdf",
+    "pades",
+    "pkcs7",
+    "iti",
+    "brasil",
+    "brazil"
+  ],
+  "author": "mdiniz97",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mdiniz97/govbr-sign.git"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {
+    "@signpdf/placeholder-pdf-lib": "^4.1.0",
+    "@signpdf/signpdf": "^4.1.0",
+    "@signpdf/utils": "^4.1.0",
+    "axios": "^1.22.0",
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2",
+    "@types/node": "^20",
+    "@typescript-eslint/eslint-plugin": "^6",
+    "@typescript-eslint/parser": "^6",
+    "eslint": "^8",
+    "eslint-config-prettier": "^9",
+    "msw": "^2",
+    "prettier": "^3",
+    "tsup": "^8",
+    "typescript": "^5",
+    "vitest": "^2"
+  }
+}
