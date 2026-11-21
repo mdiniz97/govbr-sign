@@ -5,7 +5,8 @@ import { PDFDocument } from 'pdf-lib';
 import { GovBRSignError } from '../errors';
 import type { SignPdfOptions } from '../types';
 
-export const DEFAULT_SIGNATURE_LENGTH = 16384;
+/** Hex characters reserved in /Contents (capacity = value/2 bytes = 16 KiB of PKCS#7). */
+export const DEFAULT_SIGNATURE_LENGTH = 32768;
 const SUBFILTER_ADOBE_PKCS7_DETACHED = 'adbe.pkcs7.detached';
 
 function pdfError(message: string, error: unknown): GovBRSignError {

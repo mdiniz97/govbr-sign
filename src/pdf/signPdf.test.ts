@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { GovBRSignError } from '../errors';
 import { sha256 } from '../utils';
 import { GovBRSigner } from './govbrSigner';
-import { signPdfWith } from './signPdf';
+import { DEFAULT_SIGNATURE_LENGTH, signPdfWith } from './signPdf';
 
 const FAKE_PKCS7 = Buffer.from('3082abcdef0123456789', 'hex');
 
@@ -61,5 +61,15 @@ describe('signPdfWith + GovBRSigner', () => {
     await expect(signPdfWith(big, await makePdf(), { signatureLength: 100 })).rejects.toMatchObject(
       { code: 'PDF_ERROR' }
     );
+  });
+
+  it('fits a signature of DEFAULT_SIGNATURE_LENGTH/2 bytes (length is hex chars)', async () => {
+    expect(DEFAULT_SIGNATURE_LENGTH).toBe(32768);
+    const size = DEFAULT_SIGNATURE_LENGTH / 2;
+    const der = Buffer.alloc(size, 0xab);
+    der[0] = 0x30;
+    const signer = new GovBRSigner(() => Promise.resolve(der));
+    const signed = await signPdfWith(signer, await makePdf());
+    expect(signed.toString('latin1')).toContain(`<${der.toString('hex')}>`);
   });
 });

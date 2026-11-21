@@ -52,7 +52,10 @@ export interface SignPdfOptions {
   name?: string;
   location?: string;
   contactInfo?: string;
-  /** Bytes reserved for the PKCS#7. Default 16384. */
+  /**
+   * Hex characters reserved in /Contents for the PKCS#7 (capacity = value/2 bytes).
+   * Default 32768 (16 KiB of DER).
+   */
   signatureLength?: number;
   signingTime?: Date;
 }
