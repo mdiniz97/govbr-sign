@@ -1,3 +1,4 @@
+import { inspect } from 'node:util';
 import axios from 'axios';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -73,6 +74,15 @@ describe('getAccessToken', () => {
   ])('maps %i to %s', async (status, code) => {
     server.use(http.post(TOKEN_URL, () => HttpResponse.json({ error: 'x' }, { status })));
     await expect(service.getAccessToken('c')).rejects.toMatchObject({ code, statusCode: status });
+  });
+
+  it('does not leak the client secret through the error', async () => {
+    server.use(http.post(TOKEN_URL, () => HttpResponse.json({ error: 'x' }, { status: 401 })));
+    const err = await service.getAccessToken('c').catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(GovBRSignError);
+    expect(JSON.stringify(err)).not.toContain('my-secret');
+    expect(inspect(err, { depth: Infinity })).not.toContain('my-secret');
+    expect((err as GovBRSignError).originalError).toMatchObject({ code: 'ERR_BAD_REQUEST' });
   });
 
   it('maps network failures', async () => {

@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { type AxiosError } from 'axios';
 import { GovBRSignError } from './errors';
 
 function bodyToText(data: unknown): string {
@@ -13,6 +13,25 @@ function bodyToText(data: unknown): string {
   }
 }
 
+export interface SanitizedHttpError {
+  name: string;
+  message: string;
+  code?: string;
+  method?: string;
+  url?: string;
+}
+
+/** Strips config (headers with bearer token, form body with client_secret) from an AxiosError. */
+function sanitize(error: AxiosError): SanitizedHttpError {
+  return {
+    name: error.name,
+    message: error.message,
+    code: error.code,
+    method: error.config?.method,
+    url: error.config?.url
+  };
+}
+
 export function toGovBRSignError(error: unknown, context: 'token' | 'api'): GovBRSignError {
   if (error instanceof GovBRSignError) return error;
 
@@ -24,12 +43,12 @@ export function toGovBRSignError(error: unknown, context: 'token' | 'api'): GovB
         'NETWORK_ERROR',
         undefined,
         undefined,
-        error
+        sanitize(error)
       );
     }
     const text = bodyToText(error.response?.data);
     const make = (code: GovBRSignError['code'], message: string): GovBRSignError =>
-      new GovBRSignError(message, code, status, text, error);
+      new GovBRSignError(message, code, status, text, sanitize(error));
 
     if (context === 'token') {
       if (status === 401)

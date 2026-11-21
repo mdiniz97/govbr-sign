@@ -1,3 +1,4 @@
+import { inspect } from 'node:util';
 import axios from 'axios';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -5,6 +6,7 @@ import { server } from '../test/server';
 import { resolveConfig } from '../config';
 import { sha256, sha256Base64 } from '../utils';
 import { SignService } from './signService';
+import { GovBRSignError } from '../errors';
 
 const config = resolveConfig({
   clientId: 'id',
@@ -95,6 +97,17 @@ describe('signHash', () => {
     await expect(service.signHash('AT', sha256('x'))).rejects.toMatchObject({
       code: 'INSUFFICIENT_LEVEL'
     });
+  });
+
+  it('does not leak the access token through the error', async () => {
+    const token = 'leaky-access-token-0123456789';
+    server.use(
+      http.post(`${API}/assinarPKCS7`, () => HttpResponse.text('outro motivo', { status: 403 }))
+    );
+    const err = await service.signHash(token, sha256('x')).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(GovBRSignError);
+    expect(JSON.stringify(err)).not.toContain(token);
+    expect(inspect(err, { depth: Infinity })).not.toContain(token);
   });
 
   it('rejects invalid hashes before calling the API', async () => {
