@@ -24,5 +24,8 @@ describe('resolveConfig', () => {
   it('rejects missing fields and unknown env', () => {
     expect(() => resolveConfig({ ...base, clientSecret: '' })).toThrow(/clientSecret/);
     expect(() => resolveConfig({ ...base, environment: 'dev' as never })).toThrow(/environment/);
+    expect(() => resolveConfig({ ...base, environment: 'toString' as never })).toThrow(
+      /environment/
+    );
   });
 });

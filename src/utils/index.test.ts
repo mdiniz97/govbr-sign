@@ -29,9 +29,20 @@ describe('normalizeHash', () => {
     expect(normalizeHash(ABC_SHA256_B64)).toBe(ABC_SHA256_B64);
   });
 
-  it('rejects wrong sizes and non-base64', () => {
-    expect(() => normalizeHash(Buffer.alloc(20))).toThrow(GovBRSignError);
-    expect(() => normalizeHash('not base64!!')).toThrow(/INVALID_HASH|32 bytes/);
-    expect(() => normalizeHash(Buffer.alloc(16).toString('base64'))).toThrow(GovBRSignError);
+  it.each([
+    ['a 20-byte buffer', Buffer.alloc(20), /32 bytes, got 20/],
+    ['a non-base64 string', 'not base64!!', /must be base64/],
+    ['a 16-byte base64 string', Buffer.alloc(16).toString('base64'), /32 bytes, got 16/]
+  ])('rejects %s with INVALID_HASH', (_label, input, message) => {
+    let caught: unknown;
+    try {
+      normalizeHash(input);
+    } catch (e) {
+      caught = e;
+    }
+    expect(caught).toBeInstanceOf(GovBRSignError);
+    expect(caught).toMatchObject({ code: 'INVALID_HASH' });
+    expect((caught as GovBRSignError).message).toMatch(message);
+    expect((caught as GovBRSignError).message).not.toMatch(/^INVALID_HASH/);
   });
 });

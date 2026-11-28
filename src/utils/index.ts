@@ -25,17 +25,14 @@ export function normalizeHash(hash: HashInput): string {
   let bytes: Buffer;
   if (typeof hash === 'string') {
     if (!BASE64_RE.test(hash)) {
-      throw new GovBRSignError('INVALID_HASH: hash string must be base64', 'INVALID_HASH');
+      throw new GovBRSignError('hash string must be base64', 'INVALID_HASH');
     }
     bytes = Buffer.from(hash, 'base64');
   } else {
     bytes = Buffer.from(hash);
   }
   if (bytes.length !== 32) {
-    throw new GovBRSignError(
-      `INVALID_HASH: SHA-256 hash must be 32 bytes, got ${bytes.length}`,
-      'INVALID_HASH'
-    );
+    throw new GovBRSignError(`SHA-256 hash must be 32 bytes, got ${bytes.length}`, 'INVALID_HASH');
   }
   return bytes.toString('base64');
 }

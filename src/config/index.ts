@@ -23,10 +23,10 @@ export function resolveConfig(config: GovBRSignConfig): ResolvedConfig {
     }
   }
   const environment = config.environment ?? 'staging';
-  const defaults = ENVIRONMENTS[environment];
-  if (!defaults) {
+  if (!Object.hasOwn(ENVIRONMENTS, environment)) {
     throw new GovBRSignError(`Unknown environment: ${String(environment)}`, 'INVALID_CONFIG');
   }
+  const defaults = ENVIRONMENTS[environment];
   return {
     clientId: config.clientId,
     clientSecret: config.clientSecret,
