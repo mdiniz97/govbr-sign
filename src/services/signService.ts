@@ -67,7 +67,16 @@ export class SignService {
           responseType: 'arraybuffer'
         }
       );
-      return Buffer.from(response.data);
+      const pkcs7 = Buffer.from(response.data);
+      // A DER-encoded PKCS#7 ContentInfo always starts with a SEQUENCE tag (0x30).
+      if (pkcs7.length === 0 || pkcs7[0] !== 0x30) {
+        throw new GovBRSignError(
+          'Unexpected response from assinarPKCS7: not a PKCS#7',
+          'HTTP_ERROR',
+          response.status
+        );
+      }
+      return pkcs7;
     } catch (error) {
       throw toGovBRSignError(error, 'api');
     }

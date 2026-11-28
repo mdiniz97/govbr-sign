@@ -110,6 +110,19 @@ describe('signHash', () => {
     expect(inspect(err, { depth: Infinity })).not.toContain(token);
   });
 
+  it.each([
+    ['an HTML page', () => HttpResponse.html('<html><body>Erro</body></html>')],
+    ['an empty body', () => new HttpResponse(null, { status: 200 })]
+  ])('rejects a 200 with %s as HTTP_ERROR', async (_label, resolver) => {
+    server.use(http.post(`${API}/assinarPKCS7`, resolver));
+    const err = await service.signHash('AT', sha256('x')).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(GovBRSignError);
+    expect(err).toMatchObject({
+      code: 'HTTP_ERROR',
+      message: 'Unexpected response from assinarPKCS7: not a PKCS#7'
+    });
+  });
+
   it('rejects invalid hashes before calling the API', async () => {
     await expect(service.signHash('AT', Buffer.alloc(5))).rejects.toMatchObject({
       code: 'INVALID_HASH'
