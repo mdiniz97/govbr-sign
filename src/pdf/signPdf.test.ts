@@ -1,4 +1,4 @@
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFString } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { GovBRSignError } from '../errors';
 import { sha256 } from '../utils';
@@ -71,5 +71,39 @@ describe('signPdfWith + GovBRSigner', () => {
     const signer = new GovBRSigner(() => Promise.resolve(der));
     const signed = await signPdfWith(signer, await makePdf());
     expect(signed.toString('latin1')).toContain(`<${der.toString('hex')}>`);
+  });
+
+  it('rejects PDFs that already contain a signature without calling the signer', async () => {
+    const first = new GovBRSigner(() => Promise.resolve(FAKE_PKCS7));
+    const signed = await signPdfWith(first, await makePdf());
+
+    let calls = 0;
+    const second = new GovBRSigner(() => {
+      calls += 1;
+      return Promise.resolve(FAKE_PKCS7);
+    });
+    const err = await signPdfWith(second, signed).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(GovBRSignError);
+    expect(err).toMatchObject({
+      code: 'PDF_ERROR',
+      message: expect.stringMatching(/already contains a signature/) as unknown
+    });
+    expect(calls).toBe(0);
+  });
+
+  it('rejects PDFs whose AcroForm has a /Sig field', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage();
+    const field = doc.context.register(
+      doc.context.obj({ FT: 'Sig', T: PDFString.of('Assinatura1') })
+    );
+    doc.catalog.set(PDFName.of('AcroForm'), doc.context.obj({ Fields: [field] }));
+    const pdf = Buffer.from(await doc.save());
+    expect(pdf.includes('/ByteRange')).toBe(false);
+    const ok = new GovBRSigner(() => Promise.resolve(FAKE_PKCS7));
+    await expect(signPdfWith(ok, pdf)).rejects.toMatchObject({
+      code: 'PDF_ERROR',
+      message: expect.stringMatching(/already contains a signature/) as unknown
+    });
   });
 });

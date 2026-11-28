@@ -1,7 +1,7 @@
 import { pdflibAddPlaceholder } from '@signpdf/placeholder-pdf-lib';
 import { SignPdf } from '@signpdf/signpdf';
 import type { Signer } from '@signpdf/utils';
-import { PDFDocument } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 import { GovBRSignError } from '../errors';
 import type { SignPdfOptions } from '../types';
 
@@ -14,13 +14,43 @@ function pdfError(message: string, error: unknown): GovBRSignError {
   return new GovBRSignError(`${message}: ${detail}`, 'PDF_ERROR', undefined, undefined, error);
 }
 
-/** Loads the PDF, adds an empty signature field and re-saves without object streams. */
+const ALREADY_SIGNED_MESSAGE =
+  'PDF already contains a signature; multiple signatures are not supported in this version';
+
+function alreadySigned(): GovBRSignError {
+  return new GovBRSignError(ALREADY_SIGNED_MESSAGE, 'PDF_ERROR');
+}
+
+function hasSignatureField(fields: PDFArray | undefined, depth = 0): boolean {
+  if (!fields || depth > 32) return false;
+  for (let i = 0; i < fields.size(); i++) {
+    const field = fields.lookupMaybe(i, PDFDict);
+    if (!field) continue;
+    if (field.lookupMaybe(PDFName.of('FT'), PDFName) === PDFName.of('Sig')) return true;
+    if (hasSignatureField(field.lookupMaybe(PDFName.of('Kids'), PDFArray), depth + 1)) return true;
+  }
+  return false;
+}
+
+function hasAcroFormSignature(pdfDoc: PDFDocument): boolean {
+  const acroForm = pdfDoc.catalog.lookupMaybe(PDFName.of('AcroForm'), PDFDict);
+  return hasSignatureField(acroForm?.lookupMaybe(PDFName.of('Fields'), PDFArray));
+}
+
+/**
+ * Loads the PDF, adds an empty signature field and re-saves without object streams.
+ * The PDF is fully rewritten, so PDFs that are already signed are rejected (PDF_ERROR).
+ */
 export async function preparePdf(
   pdf: Buffer | Uint8Array,
   options: SignPdfOptions = {}
 ): Promise<Buffer> {
+  if (Buffer.from(pdf.buffer, pdf.byteOffset, pdf.byteLength).includes('/ByteRange')) {
+    throw alreadySigned();
+  }
   try {
     const pdfDoc = await PDFDocument.load(pdf);
+    if (hasAcroFormSignature(pdfDoc)) throw alreadySigned();
     pdflibAddPlaceholder({
       pdfDoc,
       reason: options.reason ?? 'Assinatura eletrônica GOV.BR',
@@ -34,6 +64,7 @@ export async function preparePdf(
     });
     return Buffer.from(await pdfDoc.save({ useObjectStreams: false }));
   } catch (error) {
+    if (error instanceof GovBRSignError) throw error;
     throw pdfError('Failed to prepare PDF', error);
   }
 }
