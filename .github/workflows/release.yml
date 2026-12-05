@@ -26,6 +26,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Install npm with staged publishing
+        run: npm install -g npm@^11.15.0
       - name: Verify
         run: pnpm lint && pnpm typecheck && pnpm test
       - name: Create release PR or publish to npm

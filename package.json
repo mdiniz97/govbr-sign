@@ -36,7 +36,7 @@
     "prepublishOnly": "pnpm build",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "pnpm build && changeset publish"
+    "release": "./scripts/publish.sh"
   },
   "keywords": [
     "govbr",
