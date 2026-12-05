@@ -15,7 +15,7 @@
 - Detached signature of any file (`.p7s`)
 - **Embedded PDF signature** (ByteRange + `/Contents`), compatible with modern PDFs (xref streams)
 - Typed errors (`INSUFFICIENT_LEVEL`, `CPF_IRREGULAR`, ...)
-- TypeScript, CJS and ESM, Node >= 18
+- TypeScript, CJS and ESM, Node >= 22
 
 ## Installation
 
@@ -95,6 +95,20 @@ const signer = new GovBRSigner((hash) => sign.signHash(access_token, hash));
 // use `signer` with @signpdf/signpdf in your own pipeline
 ```
 
+Use `@signpdf/signpdf` **4.x** (the same major govbr-sign uses) so a single copy of `@signpdf/utils` is installed: `SignPdf` checks the signer with `instanceof Signer`, which fails when two copies exist.
+
+### `signPdf` options
+
+| option | description |
+|---|---|
+| `reason`, `name`, `location`, `contactInfo` | signature dictionary metadata |
+| `signingTime` | signing date/time (default: now) |
+| `signatureLength` | hex characters reserved in `/Contents` (capacity = value/2 bytes). Default `32768` (16 KiB of PKCS#7) |
+
+### Limitations
+
+- **One signature per PDF** in this version (v0.1). The PDF is rewritten when the signature field is prepared, which would invalidate existing signatures, so PDFs that already contain a signature are rejected with `PDF_ERROR`. For multiple signatures, use detached signatures (`.p7s`).
+
 ## Errors
 
 All errors are `GovBRSignError` with `code`, `statusCode` and `responseData`:
@@ -110,7 +124,7 @@ All errors are `GovBRSignError` with `code`, `statusCode` and `responseData`:
 | `CPF_IRREGULAR` | CPF cancelled, null or deceased |
 | `FORBIDDEN` | other 403 |
 | `SESSION_LIMIT` | more than 100 hashes |
-| `PDF_ERROR` | invalid/encrypted PDF or signature larger than the reserved space |
+| `PDF_ERROR` | invalid/encrypted PDF, already signed PDF or signature larger than the reserved space |
 | `NETWORK_ERROR` / `HTTP_ERROR` | network failures / other statuses |
 
 ## Environments

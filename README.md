@@ -15,7 +15,7 @@ Biblioteca **não oficial** em TypeScript/Node.js para a [API de Assinatura Elet
 - Assinatura destacada de qualquer arquivo (`.p7s`)
 - Assinatura **embutida em PDF** (ByteRange + `/Contents`), compatível com PDFs modernos (xref streams)
 - Erros tipados (`INSUFFICIENT_LEVEL`, `CPF_IRREGULAR`, ...)
-- TypeScript, CJS e ESM, Node >= 18
+- TypeScript, CJS e ESM, Node >= 22
 
 ## Instalação
 
@@ -95,6 +95,20 @@ const signer = new GovBRSigner((hash) => sign.signHash(access_token, hash));
 // use `signer` com @signpdf/signpdf no seu próprio pipeline
 ```
 
+Use `@signpdf/signpdf` **4.x** (a mesma major usada pelo govbr-sign) para que exista uma única cópia de `@signpdf/utils` instalada: o `SignPdf` verifica o signer com `instanceof Signer`, que falha se houver duas cópias.
+
+### Opções de `signPdf`
+
+| opção | descrição |
+|---|---|
+| `reason`, `name`, `location`, `contactInfo` | metadados do dicionário de assinatura |
+| `signingTime` | data/hora da assinatura (padrão: agora) |
+| `signatureLength` | caracteres hexadecimais reservados em `/Contents` (capacidade = valor/2 bytes). Padrão `32768` (16 KiB de PKCS#7) |
+
+### Limitações
+
+- **Uma assinatura por PDF** nesta versão (v0.1). O PDF é reescrito ao preparar o campo de assinatura, o que invalidaria assinaturas existentes; por isso, PDFs que já contêm assinatura são rejeitados com `PDF_ERROR`. Para várias assinaturas, use assinaturas destacadas (`.p7s`).
+
 ## Erros
 
 Todos os erros são `GovBRSignError` com `code`, `statusCode` e `responseData`:
@@ -110,7 +124,7 @@ Todos os erros são `GovBRSignError` com `code`, `statusCode` e `responseData`:
 | `CPF_IRREGULAR` | CPF cancelado, nulo ou falecido |
 | `FORBIDDEN` | outro 403 |
 | `SESSION_LIMIT` | mais de 100 hashes |
-| `PDF_ERROR` | PDF inválido/criptografado ou assinatura maior que o espaço reservado |
+| `PDF_ERROR` | PDF inválido/criptografado, PDF já assinado ou assinatura maior que o espaço reservado |
 | `NETWORK_ERROR` / `HTTP_ERROR` | falhas de rede / outros status |
 
 ## Ambientes
