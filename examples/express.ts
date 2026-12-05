@@ -1,3 +1,4 @@
+// Requires: npm i govbr-sign express express-session
 import express from 'express';
 import session from 'express-session';
 import { readFile } from 'fs/promises';
@@ -26,10 +27,11 @@ app.get('/assinar', (req, res) => {
 });
 
 app.get('/assinar/callback', async (req, res) => {
-  if (!req.query.code || req.query.state !== req.session.state) {
+  if (!req.query.code || !req.session.state || req.query.state !== req.session.state) {
     res.status(400).send('state inválido');
     return;
   }
+  delete req.session.state; // state is single-use
   try {
     const { access_token } = await sign.getAccessToken(String(req.query.code));
     const pdf = await readFile('documento.pdf');
@@ -40,7 +42,8 @@ app.get('/assinar/callback', async (req, res) => {
       res.redirect('https://confiabilidades.acesso.gov.br/');
       return;
     }
-    throw error;
+    console.error(error);
+    res.status(500).send('Falha ao assinar o documento');
   }
 });
 
