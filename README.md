@@ -5,7 +5,7 @@
 
 [English](./README-en.md) | Português
 
-Biblioteca **não oficial** em TypeScript/Node.js para a [API de Assinatura Eletrônica GOV.BR](https://manual-integracao-assinatura-eletronica.servicos.gov.br/pt-br/latest/) (ITI). Projeto irmão do [govbr-auth](https://github.com/mdiniz97/govbr-auth).
+Biblioteca em TypeScript/Node.js para a [API de Assinatura Eletrônica GOV.BR](https://manual-integracao-assinatura-eletronica.servicos.gov.br/pt-br/latest/) (ITI). Projeto irmão do [govbr-auth](https://github.com/mdiniz97/govbr-auth).
 
 ## Recursos
 
@@ -142,7 +142,7 @@ Documentos assinados em homologação: <https://validar.staging.iti.br>. Produç
 
 ## Aviso
 
-Projeto não oficial, sem vínculo com o ITI ou o Governo Federal.
+Este projeto não possui vínculo com o ITI ou com o Governo Federal.
 
 ## Licença
 

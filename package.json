@@ -1,7 +1,7 @@
 {
   "name": "govbr-sign",
   "version": "0.0.0",
-  "description": "Biblioteca de assinatura eletrônica GOV.BR não oficial para Node.js | Unofficial GOV.BR electronic signature library for Node.js",
+  "description": "Biblioteca de assinatura eletrônica GOV.BR para Node.js | GOV.BR electronic signature library for Node.js",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",

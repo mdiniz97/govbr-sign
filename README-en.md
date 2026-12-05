@@ -5,7 +5,7 @@
 
 [English] | [Português](./README.md)
 
-**Unofficial** TypeScript/Node.js library for the [GOV.BR Electronic Signature API](https://manual-integracao-assinatura-eletronica.servicos.gov.br/pt-br/latest/) (ITI). Sister project of [govbr-auth](https://github.com/mdiniz97/govbr-auth).
+TypeScript/Node.js library for the [GOV.BR Electronic Signature API](https://manual-integracao-assinatura-eletronica.servicos.gov.br/pt-br/latest/) (ITI). Sister project of [govbr-auth](https://github.com/mdiniz97/govbr-auth).
 
 ## Features
 
@@ -142,7 +142,7 @@ Documents signed in staging: <https://validar.staging.iti.br>. Production: <http
 
 ## Disclaimer
 
-Unofficial project, not affiliated with ITI or the Federal Government.
+This project is not affiliated with ITI or the Federal Government.
 
 ## License
 
